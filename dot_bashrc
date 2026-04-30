@@ -1,0 +1,140 @@
+#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+ PS1='[\u@\h \W]\$ '
+export EDITOR=vim
+export RESTIC_REPOSITORY="$HOME/DATA/1000/arch-test-repo"
+export RESTIC_PASSWORD=123
+
+export http_proxy=''
+export https_proxy=''
+export ftp_proxy=''
+export socks_proxy=''
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+
+source ~/git-completion.bash
+
+
+
+
+complete -C /usr/bin/terraform terraform
+eval "$(register-python-argcomplete pipx)"
+alias pbcopy='xclip -selection clipboard'
+alias pbpaste='xclip -selection clipboard -o'
+alias arne="archnews -br && checkupdates && yay -Qua"
+alias vew='virtualenvwrapper'
+alias apb="ansible-playbook"
+alias la='ls -Ath --color=auto'
+alias gB='cd ~/DATA/1000/'
+alias gpy="cd ~/DATA/498/hello/python"
+alias ghello="cd /home/vladdou/DATA/498/hello"
+alias gjs="cd ~/DATA/498/hello/PROJECTS/JSprojects"
+alias octo="/usr/bin/octopi &"
+alias gapb="cd /home/vladdou/DATA/498/hello/ansible/playbooks"
+alias rstsh="sudo systemctl restart sshd"
+alias pins="ansible -m ping all"
+alias c-="cd -"
+alias c.="cd .."
+alias gC="cd /home/vladdou/DATA/498/hello/C/"
+alias gD="cd /home/vladdou/DATA/498/Downloads"
+shopt -s cdspell
+shopt -s cdable_vars
+shopt -s checkhash
+shopt -s checkwinsize
+shopt -s mailwarn
+shopt -s sourcepath
+shopt -s no_empty_cmd_completion  # только для bash>=2.04
+shopt -s cmdhist
+shopt -s histappend histreedit histverify
+shopt -s extglob
+shopt -s histappend
+PROMPT_COMMAND='history -a'
+export WORKON_HOME=~/Env
+export PROJECT_HOME=/home/vladdou/DATA/498/hello/
+#export VIRTUALENVWRAPPER_PYTHON=/usr/bin/python3
+export PS1='$(((SHLVL>1))&&echo $SHLVL" ") [\u@\h \W]\$ '
+#source /usr/bin/virtualenvwrapper.sh
+
+export PIPENV_VENV_IN_PROJECT=1
+
+# fnm
+#eval "$(fnm env --use-on-cd)"
+
+#export PATH=/home/vladdou/.fnm:$PATH
+
+# 
+# Bash Function To Rename Files Without Typing Full Name Twice
+function mv() {
+  if [ "$#" -ne 1 ] || [ ! -e "$1" ]; then
+    command mv "[email protected]"
+    return
+  fi
+
+  read -ei "$1" newfilename
+  command mv -v -- "$1" "$newfilename"
+}
+
+. /usr/share/autojump/autojump.bash
+
+
+# Load Angular CLI autocompletion.
+#source <(ng completion script)
+export PATH="$HOME/miniconda3/bin:$PATH"
+
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH=$BUN_INSTALL/bin:$PATH
+
+
+export PYENV_ROOT="$HOME/.pyenv"
+[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+eval "$(pyenv init -)"
+
+eval "$(direnv hook bash)"
+
+
+. "$HOME/.atuin/bin/env"
+
+#[[ -f ~/.bash-preexec.sh ]] && source ~/.bash-preexec.sh
+[[ -f /usr/share/bash-preexec/bash-preexec.sh ]] && source /usr/share/bash-preexec/bash-preexec.sh
+
+eval "$(atuin init bash)"
+
+if [ $TILIX_ID ] || [ $VTE_VERSION ]; then
+        source /etc/profile.d/vte.sh
+fi
+source /usr/share/fzf/key-bindings.bash
+alias fp='fzf --preview "bat --style=numbers --color=always --line-range :500 {}"'
+
+# Автозапуск ssh-agent
+# Налаштування SSH Agent
+SSH_ENV="$HOME/.ssh/agent.env"
+
+function start_agent {
+    /usr/bin/ssh-agent | sed 's/^echo/#echo/' > "${SSH_ENV}"
+    chmod 600 "${SSH_ENV}"
+    . "${SSH_ENV}" > /dev/null
+    /usr/bin/ssh-add ~/.ssh/id_ed25519
+}
+
+if [ -f "${SSH_ENV}" ]; then
+    . "${SSH_ENV}" > /dev/null
+    ps -ef | grep ${SSH_AGENT_PID} | grep ssh-agent$ > /dev/null || {
+        start_agent;
+    }
+else
+    start_agent;
+fi
+
+# Автоматичне додавання ключа
+ssh-add ~/.ssh/id_ed25519 2>/dev/null
+
